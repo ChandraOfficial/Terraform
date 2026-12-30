@@ -7,6 +7,7 @@ variable "resource_group_name" {
 variable "network_security_group" {
     description = "Name of the Network Security Group"
   type = string
+   default = "Chandra_NSG"
 }
 
 #===================================================================#
