@@ -5,25 +5,6 @@ resource "azurerm_resource_group" "rg" {
 }
 
 #===================================================================#
-resource "azurerm_network_security_group" "nsg" {
-  name                = var.network_security_group
-  location            = var.location
-  resource_group_name = var.resource_group_name
-  tags = var.tags
-
-  security_rule {
-    name                       = "Allow-RDP"
-    priority                   = 100
-    direction                  = "Inbound"
-    access                     = "Allow"
-    protocol                   = "Tcp"
-    source_port_range          = "*"
-    destination_port_range     = "*"
-    source_address_prefix      = "*"
-    destination_address_prefix = "*"
-  }
-}
-#===================================================================#
 resource "azurerm_virtual_network" "vnet" {
   name = var.virtual_network
   resource_group_name = var.resource_group_name
@@ -31,7 +12,7 @@ resource "azurerm_virtual_network" "vnet" {
   address_space = ["10.201.1.0/24"]
   dns_servers         = ["10.201.1.2", "10.201.1.3"]
   tags = var.tags
- depends_on = [ azurerm_network_security_group.nsg ]
+  depends_on = [ azurerm_resource_group.rg ]
   }
 
 #===================================================================#
@@ -55,44 +36,21 @@ resource "azurerm_network_interface" "nic" {
     name                          = "internal"
     subnet_id                     = azurerm_subnet.subnet.id
     private_ip_address_allocation = "Dynamic"
+    public_ip_address_id = azurerm_public_ip.pip.id
 
   }
- depends_on = [ azurerm_network_security_group.nsg ]
+depends_on = [ 
+              azurerm_virtual_network.vnet,
+              azurerm_public_ip.pip
+ ]
 }
 
-#===================================================================#
-resource "azurerm_public_ip" "pip" {
-  name                = var.public_ip
-  location            = var.location
-  resource_group_name = var.resource_group_name
-
-  allocation_method = "Static"
-  sku               = "Standard"
-}
-
-#===================================================================#
-resource "azurerm_nat_gateway" "nat" {
-  name                    = var.nat_gateway
-  location                = var.location
-  resource_group_name     = var.resource_group_name
-  sku_name                = var.nat_gateway_sku
-}
-#===================================================================#
-resource "azurerm_nat_gateway_public_ip_association" "natpipassoc" {
-  nat_gateway_id       = azurerm_nat_gateway.nat.id
-  public_ip_address_id = azurerm_public_ip.pip.id
-}
-#===================================================================#
-resource "azurerm_subnet_nat_gateway_association" "natsubnetassoc" {
-  subnet_id      = azurerm_subnet.subnet.id
-  nat_gateway_id = azurerm_nat_gateway.nat.id
-}
 #===================================================================#
 resource "azurerm_windows_virtual_machine" "vm" {
   name                = var.virtual_machine
   resource_group_name = var.resource_group_name
   location            = var.location
-  size                = "Standard_B2ats_v2"
+  size                = "Standard_B2as_v2"
   admin_username      = "demouser"
   admin_password      = "Password123!@#"
   tags = var.tags
@@ -114,3 +72,9 @@ resource "azurerm_windows_virtual_machine" "vm" {
   depends_on = [ azurerm_network_interface.nic ]
 }
 #===================================================================#
+resource "azurerm_public_ip" "pip" {
+  name                = var.public_ip
+  resource_group_name = var.resource_group_name
+  location            = var.location
+  allocation_method   = "Static"
+}
