@@ -3,12 +3,6 @@ variable "resource_group_name" {
   type        = string
   default     = "Chandra-Dev"
 }
-#===================================================================#
-variable "network_security_group" {
-    description = "Name of the Network Security Group"
-  type = string
-  default = "Chandra_NSG"
-}
 
 #===================================================================#
 variable "virtual_network" {
