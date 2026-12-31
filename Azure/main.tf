@@ -60,7 +60,7 @@ resource "azurerm_windows_virtual_machine" "vm" {
   ] 
 
   os_disk {
-    name                 = "INDMAZ001_OSDisk1"
+    name                 = var.os_disk
     caching              = "ReadWrite"
     storage_account_type = "Standard_LRS"
   }
@@ -104,5 +104,22 @@ depends_on = [ azurerm_network_interface.nic ]
 resource "azurerm_network_interface_security_group_association" "nic-nsg" {
   network_interface_id      = azurerm_network_interface.nic.id
   network_security_group_id = azurerm_network_security_group.nsg.id
+}
+#===================================================================#
+resource "azurerm_managed_disk" "data_disk" {
+  name                 = var.data_disk
+  location             = var.location
+  resource_group_name  = var.resource_group_name
+  storage_account_type = "Standard_LRS"
+  create_option        = "Empty"
+  disk_size_gb         = 16
+}
+
+#===================================================================#
+resource "azurerm_virtual_machine_data_disk_attachment" "attach_disk" {
+  managed_disk_id    = azurerm_managed_disk.data_disk.id
+  virtual_machine_id = azurerm_windows_virtual_machine.vm.id
+  lun     = 0
+  caching = "ReadWrite"
 }
 #===================================================================#
