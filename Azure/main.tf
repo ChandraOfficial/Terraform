@@ -1,9 +1,3 @@
-resource "azurerm_resource_group" "rg" {
-  name = var.resource_group_name
-  location = var.location
-  tags = var.tags
-}
-
 #===================================================================#
 resource "azurerm_virtual_network" "vnet" {
   name = var.virtual_network
