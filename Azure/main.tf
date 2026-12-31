@@ -36,7 +36,9 @@ resource "azurerm_network_interface" "nic" {
     name                          = "internal"
     subnet_id                     = azurerm_subnet.subnet.id
     private_ip_address_allocation = "Dynamic"
+    primary                       = true
     public_ip_address_id = azurerm_public_ip.pip.id
+  
 
   }
 depends_on = [ 
@@ -77,4 +79,30 @@ resource "azurerm_public_ip" "pip" {
   resource_group_name = var.resource_group_name
   location            = var.location
   allocation_method   = "Static"
+  sku               = "Standard"
 }
+#===================================================================#
+resource "azurerm_network_security_group" "nsg" {
+  name                = "INDMAZ001_NSG"
+  location            = var.location
+  resource_group_name = var.resource_group_name
+
+  security_rule {
+    name                       = "Allow-RDP"
+    priority                   = 100
+    direction                  = "Inbound"
+    access                     = "Allow"
+    protocol                   = "Tcp"
+    source_port_range          = "*"
+    destination_port_range     = "*"
+    source_address_prefix      = "*"
+    destination_address_prefix = "*"
+  }
+depends_on = [ azurerm_network_interface.nic ]
+}
+#===================================================================#
+resource "azurerm_network_interface_security_group_association" "nic-nsg" {
+  network_interface_id      = azurerm_network_interface.nic.id
+  network_security_group_id = azurerm_network_security_group.nsg.id
+}
+#===================================================================#
