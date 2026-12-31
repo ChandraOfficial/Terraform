@@ -38,30 +38,25 @@ variable "nat_gateway" {
   default     = "INDMAZ001_NATGateway"
 }
 
-variable "nat_pip_assoc" {
-  description = "Name of the NAT Gateway Association"
-  type        = string
-  default     = "Standard"
-}
-
-variable "subnet_nat_gateway_assoc" {
-  description = "Name of the Subnet NAT Gateway Association"
-  type        = string
-  default     = "Standard"
-}
-
-variable "nat_gateway_sku" {
-  description = "SKU for NAT Gateway"
-  type        = string
-  default     = "Standard"
-}
 #===================================================================#
   variable "virtual_machine" {
     description = "Name of the Virtual Machine"
   type = string
   default = "INDMAZ001"
   }
-  
+
+ #===================================================================#
+  variable "os_disk" {
+    description = "Name of the OS Disk"
+  type = string
+  default = "INDMAZ001_OSDisk1"
+  } 
+   #===================================================================#
+  variable "data_disk" {
+    description = "Name of the Data Disk"
+  type = string
+  default = "INDMAZ001_DataDisk1"
+  } 
 #===================================================================#
 variable "location" {
   description = "Azure region"
