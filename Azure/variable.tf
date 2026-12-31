@@ -46,11 +46,13 @@ variable "nat_gateway" {
 variable "nat_pip_assoc" {
   description = "Name of the NAT Gateway Association"
   type        = string
+  default     = "Standard"
 }
 
 variable "subnet_nat_gateway_assoc" {
   description = "Name of the Subnet NAT Gateway Association"
   type        = string
+  default     = "Standard"
 }
 
 variable "nat_gateway_sku" {
